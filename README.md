@@ -75,6 +75,8 @@ Not started yet
 
 I track the share of planned study tasks completed in each area and weight it by the [AWS exam guide](https://docs.aws.amazon.com/aws-certification/latest/machine-learning-engineer-associate-02/mla-02-comparison.html). It shows how much of the plan I’ve finished, not whether I’m ready for the exam.
 
+[Explore my learning journey](https://github.com/ignabisi/aws-ml-engineer)
+
 ## Technology Stack
 
 **Backend** · Python, Django, FastAPI, PostgreSQL, Redis  
