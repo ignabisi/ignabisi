@@ -25,13 +25,23 @@ jobs:
         with:
           python-version: "3.13"
       - run: python tools/sync_progress.py
-      - name: Commit changes
+      # The result is checked before it is committed: bot commits do not trigger CI.
+      - run: python tools/check_repo.py
+      - run: python -m unittest discover -s tests
+      - name: Commit only the generated files
         run: |
-          if git diff --quiet -- README.md; then
+          git add -- README.md
+          if ! git diff --quiet || [ -n "$(git ls-files --others --exclude-standard)" ]; then
+            echo "Unexpected changes outside the generated files:"
+            git status --short
+            exit 1
+          fi
+          if git diff --cached --quiet; then
             echo "Nothing to commit."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "docs: sync study progress" -- README.md
-          git push
+          git commit -m "docs: sync study progress"
+          # Rejected if main moved in the meantime. The next run starts from the new state.
+          git push origin HEAD:main

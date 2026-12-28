@@ -129,6 +129,9 @@ def check_workflow(text: str) -> list[str]:
         errors.append("missing top-level permissions")
     if "pull_request_target" in text or "write-all" in text:
         errors.append("pull_request_target and write-all are not allowed")
+    broad = r"git commit\b[^\n]*\s(?:-\w*a\w*|--all)\b|git add\s+(?:-A|--all|-u|\.)(?:\s|$)"
+    if re.search(broad, text, re.M):
+        errors.append("list the files to commit explicitly")
     for action in re.findall(r"uses:\s*(\S+)", text):
         if not action.startswith("./") and not re.search(r"@[0-9a-f]{40}$", action):
             errors.append(f"action not pinned to a commit: {action}")

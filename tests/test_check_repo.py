@@ -69,8 +69,13 @@ class SecurityTests(unittest.TestCase):
         sha = "a" * 40
         good = f"permissions:\n  contents: read\nsteps:\n  - uses: a/b@{sha}\n"
         self.assertEqual(check_repo.check_workflow(good), [])
-        for bad in (good.replace(sha, "v1"), good.replace("permissions", "x"), good + "# write-all"):
-            self.assertTrue(check_repo.check_workflow(bad))
+        self.assertEqual(check_repo.check_workflow(good + "git add -- a.md\ngit commit -m x"), [])
+        for bad in (
+            good.replace(sha, "v1"), good.replace("permissions", "x"), good + "# write-all",
+            good + "git commit -am x", good + "git commit --all", good + "git add -A", good + "git add .",
+        ):  # fmt: skip
+            with self.subTest(bad[-20:]):
+                self.assertTrue(check_repo.check_workflow(bad))
 
 
 if __name__ == "__main__":
