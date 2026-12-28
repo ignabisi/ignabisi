@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 260" role="img" aria-labelledby="title desc">
+  <title id="title">Request routing</title>
+  <desc id="desc">Requests flow from clients through a gateway and a router to CUDA and Metal workers.</desc>
+  <style>
+    .panel { fill: #f6f8fa; stroke: #d1d9e0; }
+    .node { fill: #ffffff; stroke: #818b98; }
+    .label { fill: #1f2328; font: 600 15px ui-sans-serif, system-ui, "Segoe UI", sans-serif; }
+    .note { fill: #59636e; font: 12px ui-sans-serif, system-ui, "Segoe UI", sans-serif; }
+    text { text-anchor: middle; }
+    .wire { fill: none; stroke: #d1d9e0; stroke-width: 2; }
+    .flow { fill: none; stroke: #0969da; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 8 32; animation: flow 1.6s linear infinite; }
+    .metal { stroke: #8250df; }
+    @keyframes flow { from { stroke-dashoffset: 40; } to { stroke-dashoffset: 0; } }
+    @media (prefers-color-scheme: dark) {
+      .panel { fill: #151b23; stroke: #3d444d; }
+      .node { fill: #0d1117; stroke: #656c76; }
+      .label { fill: #f0f6fc; }
+      .note { fill: #9198a1; }
+      .wire { stroke: #3d444d; }
+      .flow { stroke: #4493f8; }
+      .metal { stroke: #ab7df8; }
+    }
+    @media (prefers-reduced-motion: reduce) { .flow { animation: none; } }
+  </style>
+  <rect class="panel" x="1" y="1" width="838" height="258" rx="12"/>
+  <g>
+    <path class="wire" d="M160 130H230M370 130H440"/>
+    <path class="wire" d="M580 130C620 130 610 75 650 75M580 130C620 130 610 185 650 185"/>
+    <path class="flow" d="M160 130H230"/>
+    <path class="flow" d="M370 130H440"/>
+    <path class="flow" d="M580 130C620 130 610 75 650 75"/>
+    <path class="flow metal" d="M580 130C620 130 610 185 650 185"/>
+  </g>
+  <g>
+    <rect class="node" x="30" y="98" width="130" height="64" rx="8"/>
+    <text class="label" x="95" y="126">Clients</text>
+    <text class="note" x="95" y="146">requests</text>
+    <rect class="node" x="230" y="98" width="140" height="64" rx="8"/>
+    <text class="label" x="300" y="126">Gateway</text>
+    <text class="note" x="300" y="146">limits, queueing</text>
+    <rect class="node" x="440" y="98" width="140" height="64" rx="8"/>
+    <text class="label" x="510" y="126">Router</text>
+    <text class="note" x="510" y="146">health, capacity</text>
+    <rect class="node" x="650" y="43" width="160" height="64" rx="8"/>
+    <text class="label" x="730" y="71">CUDA</text>
+    <text class="note" x="730" y="91">workers</text>
+    <rect class="node" x="650" y="153" width="160" height="64" rx="8"/>
+    <text class="label" x="730" y="181">Metal</text>
+    <text class="note" x="730" y="201">workers</text>
+  </g>
+</svg>
