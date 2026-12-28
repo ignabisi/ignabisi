@@ -23,10 +23,11 @@ def plan(*completed):
     marks = [DONE if done else None for done in completed]
     return {
         "schema_version": 1,
-        "certification": {"exam_code": "MLA-C02"},
+        "certification": {"name": "Some Exam – Associate", "exam_code": "MLA-C02"},
         "last_updated": DONE if any(completed) else None,
         "domains": [
             {
+                "short_name": f"Area {i}",
                 "weight": weight,
                 "tasks": [{"skills": [{"completed": marks[i]}]}],
                 "labs": [{"completed": marks[i + 1]}],
@@ -61,7 +62,7 @@ class SyncTests(unittest.TestCase):
             ((1, 1, 1, 1), Fraction(1)),
         ):
             with self.subTest(marks):
-                self.assertEqual(sync.summarize(json.dumps(plan(*marks)).encode())[0], expected)
+                self.assertEqual(sync.summarize(json.dumps(plan(*marks)).encode()).total, expected)
 
     def test_only_the_block_changes_and_repeats_are_stable(self):
         self.assertEqual(self.sync(plan(1, 0, 0, 0)), 0)
@@ -69,9 +70,15 @@ class SyncTests(unittest.TestCase):
         text = first.decode()
         self.assertTrue(text.startswith(f"Antes ñ\n{sync.START}\n"))
         self.assertTrue(text.endswith(f"\n{sync.END}\nAfter  \n"))
-        self.assertIn("**37.5%** of my MLA-C02 study plan · updated 2026-01-02", text)
+        self.assertIn("**Some Exam – Associate (MLA-C02)**", text)
+        self.assertIn("**Study progress · 37.5%**  \nUpdated 2 January 2026\n", text)
+        self.assertIn("| Area 0 | 75% | 50% |\n| Area 2 | 25% | 0% |\n", text)
         self.assertEqual(self.sync(plan(1, 0, 0, 0)), 0)
         self.assertEqual(self.readme.read_bytes(), first)
+
+    def test_not_started(self):
+        self.sync(plan(0, 0, 0, 0))
+        self.assertIn("**Study progress · 0%**  \nNot started yet\n", self.readme.read_bytes().decode())
 
     def test_dry_run(self):
         before = self.readme.read_bytes()
@@ -85,6 +92,9 @@ class SyncTests(unittest.TestCase):
             (("schema_version",), 2),
             (("last_updated",), "yesterday"),
             (("certification", "exam_code"), "[x](https://x.org)"),
+            (("certification", "name"), "a\n# b"),
+            (("domains", 0, "short_name"), "a | b"),
+            (("domains", 0, "short_name"), "<b>a</b>"),
             (("domains",), []),
             (("domains", 0, "weight"), 70),
             (("domains", 0, "weight"), "75"),

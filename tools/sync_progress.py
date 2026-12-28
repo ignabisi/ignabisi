@@ -12,6 +12,7 @@ import json
 import re
 import sys
 import urllib.request
+from dataclasses import dataclass
 from datetime import date
 from fractions import Fraction
 from pathlib import Path
@@ -20,7 +21,6 @@ SOURCE = "https://raw.githubusercontent.com/ignabisi/aws-ml-engineer/main/progre
 README = Path(__file__).resolve().parent.parent / "README.md"
 START, END = "<!-- progress:study:start -->", "<!-- progress:study:end -->"
 MAX_BYTES = 1_000_000
-BAR_WIDTH = 20
 
 
 class SyncError(Exception):
@@ -43,22 +43,36 @@ def fetch(source: str) -> bytes:
     return raw
 
 
-def summarize(raw: bytes) -> tuple[Fraction, str, str | None]:
-    """Return overall progress, exam code and last update.
+@dataclass(frozen=True)
+class Summary:
+    certification: str
+    exam_code: str
+    updated: date | None
+    areas: list[tuple[str, int, Fraction]]  # Name, exam weight, progress from 0 to 1.
 
-    Same calculation as scripts/progress.py in the learning repository, which also
-    performs the full validation. Only what is used here is checked again.
+    @property
+    def total(self) -> Fraction:
+        return sum((weight * value for _, weight, value in self.areas), Fraction()) / 100
+
+
+def _label(value: str) -> str:
+    """Accept plain text only, because it is inserted into Markdown."""
+    if not re.fullmatch(r"[\w ,.()–-]{1,100}", value):
+        raise SyncError(f"unexpected characters in {value!r}")
+    return value
+
+
+def summarize(raw: bytes) -> Summary:
+    """Calculate progress the same way as progress.py in the learning repository.
+
+    That script also performs the full validation. Only what is used here is checked.
     """
     try:
         data = json.loads(raw.decode("utf-8"))
         if data["schema_version"] != 1:
             raise SyncError(f"unsupported schema_version {data['schema_version']!r}")
-        code, updated = data["certification"]["exam_code"], data["last_updated"]
-        if not re.fullmatch(r"[A-Z0-9-]{3,12}", code):
-            raise SyncError("invalid exam_code")
-        if updated is not None:
-            updated = date.fromisoformat(updated).isoformat()
-        total, weights = Fraction(), 0
+        updated = data["last_updated"]
+        areas = []
         for domain in data["domains"]:
             weight = domain["weight"]
             if type(weight) is not int or weight <= 0:
@@ -68,21 +82,38 @@ def summarize(raw: bytes) -> tuple[Fraction, str, str | None]:
                 if entry["completed"] is not None:
                     date.fromisoformat(entry["completed"])
             done = sum(entry["completed"] is not None for entry in entries)
-            total += Fraction(weight * done, len(entries))
-            weights += weight
+            areas.append((_label(domain["short_name"]), weight, Fraction(done, len(entries))))
+        summary = Summary(
+            certification=_label(data["certification"]["name"]),
+            exam_code=_label(data["certification"]["exam_code"]),
+            updated=None if updated is None else date.fromisoformat(updated),
+            areas=areas,
+        )
     except (ValueError, KeyError, TypeError, AttributeError, ZeroDivisionError) as exc:
         raise SyncError(f"invalid progress data: {type(exc).__name__}: {exc}") from exc
-    if weights != 100:
+    if (weights := sum(weight for _, weight, _ in areas)) != 100:
         raise SyncError(f"domain weights add up to {weights}, expected 100")
-    return total / 100, code, updated
+    return summary
 
 
-def render(value: Fraction, code: str, updated: str | None) -> str:
-    filled = int(value * BAR_WIDTH)
+def percent(value: Fraction) -> str:
     tenths = int(value * 1000)  # Rounded down: 100% means everything is done.
-    percent = f"{tenths // 10}" if tenths % 10 == 0 else f"{tenths / 10:.1f}"
-    status = f"updated {updated}" if updated else "not started"
-    return f"`{'█' * filled}{'░' * (BAR_WIDTH - filled)}` **{percent}%** of my {code} study plan · {status}"
+    return f"{tenths // 10}%" if tenths % 10 == 0 else f"{tenths / 10:.1f}%"
+
+
+def render(summary: Summary) -> str:
+    updated = summary.updated
+    lines = [
+        f"**{summary.certification} ({summary.exam_code})**",
+        "",
+        f"**Study progress · {percent(summary.total)}**  ",  # Two spaces: line break.
+        f"Updated {updated.day} {updated:%B %Y}" if updated else "Not started yet",
+        "",
+        "| Study area | Exam weight | Completed |",
+        "| --- | ---: | ---: |",
+    ]
+    lines += [f"| {name} | {weight}% | {percent(value)} |" for name, weight, value in summary.areas]
+    return "\n".join(lines)
 
 
 def replace_block(text: str, content: str) -> str:
@@ -91,7 +122,8 @@ def replace_block(text: str, content: str) -> str:
     before, rest = text.split(START)
     _, after = rest.split(END)
     newline = "\r\n" if "\r\n" in text else "\n"
-    return f"{before}{START}{newline}{content}{newline}{END}{after}"
+    block = newline.join([START, *content.split("\n"), "", END])
+    return f"{before}{block}{after}"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -103,7 +135,7 @@ def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     try:
-        content = render(*summarize(fetch(args.source)))
+        content = render(summarize(fetch(args.source)))
         original = args.readme.read_bytes().decode("utf-8")
         updated = replace_block(original, content)
     except (SyncError, OSError, UnicodeDecodeError) as exc:

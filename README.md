@@ -1,27 +1,43 @@
 # Ignacio Bisi
 
-**Software Engineer — Distributed Systems & AI Infrastructure**
+**Software Engineer · Distributed Systems & AI Infrastructure**
 
-I'm interested in the systems behind AI: how requests are routed, how work is
-scheduled, and how services stay predictable under load.
+I build Python backends and data pipelines on AWS. I’m interested in how distributed systems handle AI workloads when machines differ in speed and availability.
 
-<img src="assets/routing.svg" width="100%" alt="Animated diagram: requests pass through a gateway and a router to CUDA and Metal workers">
-
-## Focus
-
-- **Distributed systems:** routing, scheduling, backpressure and failure handling
-- **AI infrastructure:** model serving and hardware acceleration with CUDA and Metal
-- **Operations:** automation, observability and reproducible environments
-
-## Currently studying
-
-I'm preparing for the AWS Certified Machine Learning Engineer – Associate exam, and
-keeping my [plan, labs and notes](https://github.com/ignabisi/aws-ml-engineer) in public.
+## Certification goal
 
 <!-- progress:study:start -->
-`░░░░░░░░░░░░░░░░░░░░` **0%** of my MLA-C02 study plan · not started
+**AWS Certified Machine Learning Engineer – Associate (MLA-C02)**
+
+**Study progress · 0%**  
+Not started yet
+
+| Study area | Exam weight | Completed |
+| --- | ---: | ---: |
+| Data preparation for ML and AI | 28% | 0% |
+| ML and foundation model development | 24% | 0% |
+| Deployment and orchestration | 24% | 0% |
+| Operations, monitoring and security | 24% | 0% |
+
 <!-- progress:study:end -->
 
-## Away from the keyboard
+I track the share of planned study tasks completed in each area and weight it by the [AWS exam guide](https://docs.aws.amazon.com/aws-certification/latest/machine-learning-engineer-associate-02/mla-02-comparison.html).
 
-Tenerife, books and freediving.
+## Routing inference across two machines
+
+![Proposed routing experiment with CUDA and Metal workers](assets/routing.svg)
+
+**When is it faster to wait for a busy worker than to send a request to an idle machine?**
+
+I’m exploring this with CUDA and Metal. My first experiment compares two routing rules under the same workload. One picks the first available worker. The other estimates queue time plus inference time.
+
+I’ll compare median and p95 latency, throughput and failed requests while keeping the model, quantization and prompts fixed.
+
+## Tools
+
+**Backend** · Python, Django, FastAPI, PostgreSQL, Redis  
+**Infrastructure** · AWS, Terraform, Docker
+
+[LinkedIn](https://www.linkedin.com/in/ignacio-bisi/)
+
+Based in Tenerife. Away from the keyboard, I read and freedive.
