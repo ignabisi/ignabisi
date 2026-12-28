@@ -44,6 +44,18 @@ repository. It then checks this repository and commits `README.md` only if it ch
 Neither repository can write to the other. The workflow is off until the repository
 variable `PROGRESS_AUTOMATION` is set to `true`.
 
+## Known issues
+
+Keep the sync workflow off until V2-01 is closed. Both were found in an independent review.
+
+- **V2-01:** the workflow does not reject files that were already staged before its last
+  step. It must check that every staged path is on the allowed list, including deletions
+  and renames, and a test must stage an unrelated file and see it refused.
+- **V2-03:** two local syncs running at once can leave the older result, because the
+  download happens outside the lock. Run one at a time, and repeat it if in doubt. To
+  close this, cover the download with the lock or compare source revisions, with a test
+  for overlapping runs that still accepts reopened items.
+
 ## Limits
 
 - It runs once a day, so an update can take 24 hours or more to appear. GitHub can

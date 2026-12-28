@@ -8,6 +8,31 @@ SVG = (ROOT / "assets" / "routing.svg").read_text(encoding="utf-8")
 
 
 class ProfileTests(unittest.TestCase):
+    def test_section_order(self):
+        self.assertEqual(
+            re.findall(r"^#{1,2} (.+)$", README, re.M),
+            [
+                "Ignacio Bisi",
+                "Intelligence is probabilistic. Reliability is engineered.",
+                "Engineering Philosophy",
+                "Research Interests",
+                "Architecture and Current Experiments",
+                "AWS Certification Journey",
+                "Technology Stack",
+                "Beyond Engineering",
+            ],
+        )
+
+    def test_progress_block_belongs_to_the_certification_section(self):
+        section = README.split("## AWS Certification Journey")[1].split("\n## ")[0]
+        start, end = "<!-- progress:study:start -->", "<!-- progress:study:end -->"
+        self.assertLess(section.index(start), section.index(end))
+        self.assertIn("not whether I’m ready for the exam", section.split(end)[1])
+
+    def test_architecture_is_presented_as_a_concept(self):
+        self.assertIn("This is a research concept, not a finished system.", README)
+        self.assertIn(">RESEARCH CONCEPT ", SVG)
+
     def test_linkedin(self):
         self.assertIn("[LinkedIn](https://www.linkedin.com/in/ignacio-bisi/)", README)
 
@@ -19,7 +44,10 @@ class ProfileTests(unittest.TestCase):
 
     def test_both_diagram_layouts_have_the_same_nodes(self):
         wide, compact = SVG.split('<g class="wide">')[1].split('<g class="compact">')
-        for node in ("Request", "Router", "CUDA", "Metal"):
+        for node in (
+            "Request", "Input validation", "Model router", "CUDA", "Metal", "Output validation",
+            "Independent verification", "Response", "Retry", "Alternative model", "Abstain or human review",
+        ):  # fmt: skip
             self.assertRegex(wide, rf">{node}\s*</text>")
             self.assertRegex(compact, rf">{node}\s*</text>")
 
