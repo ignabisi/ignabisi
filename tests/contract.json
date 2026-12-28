@@ -1,0 +1,536 @@
+{
+ "base": {
+  "schema_version": 1,
+  "certification": {
+   "name": "Test Exam – Associate",
+   "exam_code": "TEST-01",
+   "guide_url": "https://example.org/guide"
+  },
+  "last_updated": null,
+  "domains": [
+   {
+    "number": 1,
+    "name": "First & largest domain",
+    "short_name": "First domain",
+    "weight": 75,
+    "tasks": [
+     {
+      "id": "1.1",
+      "title": "First task",
+      "skills": [
+       {
+        "id": "1.1.1",
+        "title": "First skill",
+        "completed": null
+       }
+      ]
+     }
+    ],
+    "labs": [
+     {
+      "id": "lab-01",
+      "title": "First lab",
+      "skills": [
+       "1.1.1"
+      ],
+      "completed": null
+     }
+    ]
+   },
+   {
+    "number": 2,
+    "name": "Second domain",
+    "short_name": "Second domain",
+    "weight": 25,
+    "tasks": [
+     {
+      "id": "2.1",
+      "title": "Second task",
+      "skills": [
+       {
+        "id": "2.1.1",
+        "title": "Second skill",
+        "completed": null
+       },
+       {
+        "id": "2.1.2",
+        "title": "Third skill",
+        "completed": null
+       }
+      ]
+     }
+    ],
+    "labs": [
+     {
+      "id": "lab-02",
+      "title": "Second lab",
+      "skills": [
+       "2.1.1",
+       "2.1.2"
+      ],
+      "completed": null
+     }
+    ]
+   }
+  ]
+ },
+ "cases": [
+  {
+   "name": "nothing completed",
+   "set": {},
+   "total": "0%",
+   "areas": [
+    "0%",
+    "0%"
+   ]
+  },
+  {
+   "name": "one skill",
+   "set": {
+    "domains/0/tasks/0/skills/0/completed": "2026-01-02",
+    "last_updated": "2026-01-02"
+   },
+   "total": "37.5%",
+   "areas": [
+    "50%",
+    "0%"
+   ]
+  },
+  {
+   "name": "one lab",
+   "set": {
+    "domains/0/labs/0/completed": "2026-01-02",
+    "last_updated": "2026-01-02"
+   },
+   "total": "37.5%",
+   "areas": [
+    "50%",
+    "0%"
+   ]
+  },
+  {
+   "name": "percentages are rounded down",
+   "set": {
+    "domains/0/tasks/0/skills/0/completed": "2026-01-02",
+    "domains/0/labs/0/completed": "2026-01-02",
+    "domains/1/tasks/0/skills/0/completed": "2026-01-02",
+    "domains/1/tasks/0/skills/1/completed": "2026-01-02",
+    "last_updated": "2026-01-02"
+   },
+   "total": "91.6%",
+   "areas": [
+    "100%",
+    "66.6%"
+   ]
+  },
+  {
+   "name": "one third of the second domain",
+   "set": {
+    "domains/1/labs/0/completed": "2026-01-02",
+    "last_updated": "2026-01-02"
+   },
+   "total": "8.3%",
+   "areas": [
+    "0%",
+    "33.3%"
+   ]
+  },
+  {
+   "name": "everything completed",
+   "set": {
+    "domains/0/tasks/0/skills/0/completed": "2026-01-02",
+    "domains/0/labs/0/completed": "2026-01-02",
+    "domains/1/tasks/0/skills/0/completed": "2026-01-02",
+    "domains/1/tasks/0/skills/1/completed": "2026-01-02",
+    "domains/1/labs/0/completed": "2026-01-02",
+    "last_updated": "2026-01-02"
+   },
+   "total": "100%",
+   "areas": [
+    "100%",
+    "100%"
+   ]
+  },
+  {
+   "name": "updated after the last completion",
+   "set": {
+    "domains/0/tasks/0/skills/0/completed": "2026-01-02",
+    "last_updated": "2026-02-01"
+   },
+   "total": "37.5%",
+   "areas": [
+    "50%",
+    "0%"
+   ]
+  },
+  {
+   "name": "everything reopened later",
+   "set": {
+    "last_updated": "2026-01-02"
+   },
+   "total": "0%",
+   "areas": [
+    "0%",
+    "0%"
+   ]
+  },
+  {
+   "name": "leap day",
+   "set": {
+    "domains/0/tasks/0/skills/0/completed": "2024-02-29",
+    "last_updated": "2024-02-29"
+   },
+   "total": "37.5%",
+   "areas": [
+    "50%",
+    "0%"
+   ]
+  },
+  {
+   "name": "completed without last_updated",
+   "set": {
+    "domains/0/tasks/0/skills/0/completed": "2026-01-02"
+   }
+  },
+  {
+   "name": "completed after last_updated",
+   "set": {
+    "domains/0/tasks/0/skills/0/completed": "2026-01-02",
+    "last_updated": "2026-01-01"
+   }
+  },
+  {
+   "name": "future completion",
+   "set": {
+    "domains/0/tasks/0/skills/0/completed": "2099-01-01",
+    "last_updated": "2099-01-01"
+   }
+  },
+  {
+   "name": "future last_updated",
+   "set": {
+    "last_updated": "2099-01-01"
+   }
+  },
+  {
+   "name": "impossible date",
+   "set": {
+    "domains/0/tasks/0/skills/0/completed": "2026-02-31",
+    "last_updated": "2026-03-01"
+   }
+  },
+  {
+   "name": "leap day in a common year",
+   "set": {
+    "domains/0/tasks/0/skills/0/completed": "2025-02-29",
+    "last_updated": "2026-03-01"
+   }
+  },
+  {
+   "name": "compact date",
+   "set": {
+    "last_updated": "20260102"
+   }
+  },
+  {
+   "name": "date with a line break",
+   "set": {
+    "last_updated": "2026-01-02\n"
+   }
+  },
+  {
+   "name": "boolean completion",
+   "set": {
+    "domains/0/tasks/0/skills/0/completed": true,
+    "last_updated": "2026-01-02"
+   }
+  },
+  {
+   "name": "empty completion",
+   "set": {
+    "domains/0/tasks/0/skills/0/completed": ""
+   }
+  },
+  {
+   "name": "other schema version",
+   "set": {
+    "schema_version": 2
+   }
+  },
+  {
+   "name": "boolean schema version",
+   "set": {
+    "schema_version": true
+   }
+  },
+  {
+   "name": "text weight",
+   "set": {
+    "domains/0/weight": "75"
+   }
+  },
+  {
+   "name": "decimal weight",
+   "replace": [
+    "\"weight\": 75",
+    "\"weight\": 75.0"
+   ]
+  },
+  {
+   "name": "negative weight",
+   "set": {
+    "domains/0/weight": -75,
+    "domains/1/weight": 175
+   }
+  },
+  {
+   "name": "weights do not add up to 100",
+   "set": {
+    "domains/0/weight": 74
+   }
+  },
+  {
+   "name": "duplicate skill ID",
+   "set": {
+    "domains/1/tasks/0/skills/1/id": "2.1.1"
+   }
+  },
+  {
+   "name": "gap in skill IDs",
+   "set": {
+    "domains/1/tasks/0/skills/1/id": "2.1.3"
+   }
+  },
+  {
+   "name": "skill ID from another task",
+   "set": {
+    "domains/0/tasks/0/skills/0/id": "2.1.1"
+   }
+  },
+  {
+   "name": "duplicate lab ID",
+   "set": {
+    "domains/1/labs/0/id": "lab-01"
+   }
+  },
+  {
+   "name": "malformed lab ID",
+   "set": {
+    "domains/0/labs/0/id": "lab-1"
+   }
+  },
+  {
+   "name": "wrong task ID",
+   "set": {
+    "domains/0/tasks/0/id": "1.2"
+   }
+  },
+  {
+   "name": "wrong domain number",
+   "set": {
+    "domains/1/number": 3
+   }
+  },
+  {
+   "name": "lab uses a skill from another domain",
+   "set": {
+    "domains/0/labs/0/skills": [
+     "2.1.1"
+    ]
+   }
+  },
+  {
+   "name": "lab repeats a skill",
+   "set": {
+    "domains/1/labs/0/skills": [
+     "2.1.1",
+     "2.1.1"
+    ]
+   }
+  },
+  {
+   "name": "missing title",
+   "remove": [
+    "domains/0/tasks/0/skills/0/title"
+   ]
+  },
+  {
+   "name": "missing completed",
+   "remove": [
+    "domains/0/tasks/0/skills/0/completed"
+   ]
+  },
+  {
+   "name": "missing certification",
+   "remove": [
+    "certification"
+   ]
+  },
+  {
+   "name": "missing short_name",
+   "remove": [
+    "domains/0/short_name"
+   ]
+  },
+  {
+   "name": "unknown field",
+   "set": {
+    "domains/0/percent": 50
+   }
+  },
+  {
+   "name": "null domains",
+   "set": {
+    "domains": null
+   }
+  },
+  {
+   "name": "no domains",
+   "set": {
+    "domains": []
+   }
+  },
+  {
+   "name": "no tasks",
+   "set": {
+    "domains/0/tasks": []
+   }
+  },
+  {
+   "name": "no skills",
+   "set": {
+    "domains/0/tasks/0/skills": []
+   }
+  },
+  {
+   "name": "no labs",
+   "set": {
+    "domains/0/labs": []
+   }
+  },
+  {
+   "name": "empty text",
+   "set": {
+    "domains/0/tasks/0/skills/0/title": ""
+   }
+  },
+  {
+   "name": "HTML in text",
+   "set": {
+    "domains/0/short_name": "<b>First</b>"
+   }
+  },
+  {
+   "name": "table separator in text",
+   "set": {
+    "domains/0/short_name": "First | domain"
+   }
+  },
+  {
+   "name": "Markdown link in text",
+   "set": {
+    "certification/name": "[Exam](https://example.org)"
+   }
+  },
+  {
+   "name": "automatic link in text",
+   "set": {
+    "domains/0/short_name": "www.example.org"
+   }
+  },
+  {
+   "name": "line break in text",
+   "set": {
+    "domains/0/short_name": "First\ndomain"
+   }
+  },
+  {
+   "name": "list marker in text",
+   "set": {
+    "domains/0/short_name": "- First"
+   }
+  },
+  {
+   "name": "trailing space in text",
+   "set": {
+    "domains/0/short_name": "First "
+   }
+  },
+  {
+   "name": "text too long",
+   "set": {
+    "domains/0/short_name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  {
+   "name": "insecure guide URL",
+   "set": {
+    "certification/guide_url": "http://example.org"
+   }
+  },
+  {
+   "name": "malformed exam code",
+   "set": {
+    "certification/exam_code": "test 01"
+   }
+  },
+  {
+   "name": "duplicate key",
+   "replace": [
+    "\"schema_version\": 1",
+    "\"schema_version\": 2,\n  \"schema_version\": 1"
+   ]
+  },
+  {
+   "name": "escaped duplicate key",
+   "replace": [
+    "\"schema_version\": 1",
+    "\"schema_versio\\u006e\": 1,\n  \"schema_version\": 1"
+   ]
+  },
+  {
+   "name": "duplicate nested key",
+   "replace": [
+    "\"id\": \"1.1.1\"",
+    "\"id\": \"1.1.1\", \"id\": \"1.1.1\""
+   ]
+  },
+  {
+   "name": "not a number",
+   "replace": [
+    "\"weight\": 75",
+    "\"weight\": NaN"
+   ]
+  },
+  {
+   "name": "truncated",
+   "replace": [
+    "\"domains\"",
+    ""
+   ]
+  },
+  {
+   "name": "trailing content",
+   "replace": [
+    "\"schema_version\": 1",
+    "\"schema_version\": 1}\n{"
+   ]
+  },
+  {
+   "name": "array",
+   "text": "[]"
+  },
+  {
+   "name": "null",
+   "text": "null"
+  },
+  {
+   "name": "empty",
+   "text": ""
+  },
+  {
+   "name": "web page",
+   "text": "<html></html>"
+  }
+ ]
+}
