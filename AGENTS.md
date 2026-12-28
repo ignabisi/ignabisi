@@ -25,7 +25,10 @@ Run both before committing.
 - Never edit text between `<!-- progress:study:... -->` markers. It comes from the
   learning repository through `tools/sync_progress.py`. Do not copy progress figures
   anywhere else.
-- `check_repo.py` and its test also exist in `aws-ml-engineer`. Keep both copies identical.
+- Files listed under "Shared files" in `tools/README.md` must stay identical in
+  `aws-ml-engineer`. Change both copies together.
+- The diagram has two layouts in one file. The `compact` one is shown when the image is
+  640 px wide or less; keep its text readable on phones.
 - No secrets or personal contact details.
 - Python standard library only. Pin GitHub Actions to full commit SHAs, and declare
   minimal `permissions`.

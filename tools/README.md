@@ -5,39 +5,42 @@ Edit progress in the learning repository, not here.
 ```sh
 python tools/sync_progress.py --dry-run                                      # preview
 python tools/sync_progress.py                                                # from GitHub
-python tools/sync_progress.py --source ../aws-ml-engineer/progress.json      # from a local clone
+python tools/sync_progress.py --source ../aws-ml-engineer/progress.json      # from a clone next to this one
 python tools/check_repo.py                                                   # links, SVG, secrets
 python -m unittest discover -s tests
 ```
 
 ## Setup
 
-There is nothing to install with `pip`. Clone this repository and
-[aws-ml-engineer](https://github.com/ignabisi/aws-ml-engineer) side by side in the same
-folder.
+This repository works on its own, and there is nothing to install with `pip`. Clone
+`aws-ml-engineer` next to it only to preview progress locally or to compare the files
+that both repositories share.
 
 - **Windows** (PowerShell): install [Git](https://git-scm.com/) and
-  [Python](https://www.python.org/downloads/). If `python` is not found, use `py`.
-- **macOS** (Terminal): install Git with `xcode-select --install`, and Python from
-  [python.org](https://www.python.org/downloads/) or with `brew install python`. Use
-  `python3` instead of `python`. The version that comes with Apple's tools is too old.
+  [Python 3.11 or later](https://www.python.org/downloads/). If `python` is not found,
+  use `py`.
+- **macOS** (Terminal): install Git with `xcode-select --install`, and Python 3.11 or
+  later from [python.org](https://www.python.org/downloads/) or with
+  `brew install python`. Use `python3` instead of `python`. The version that comes with
+  Apple's tools is too old.
 
 ## Dependencies
 
-| Dependency | Needed for |
+| Task | Needs |
 | :-- | :-- |
-| Python 3.11 or later, standard library only | All tools and tests |
-| Git | Version control, and listing files in `check_repo.py` |
-| `progress.json` in `aws-ml-engineer` | Progress data, `schema_version` 1 |
-| `raw.githubusercontent.com` | Reading that file, except with a local `--source` |
-| GitHub Actions hosted runners | CI and sync, with Python 3.13 |
-| `actions/checkout` v7.0.1, `actions/setup-python` v7.1.0 | CI and sync, pinned to commits |
+| `sync_progress.py` | Python 3.11 or later, plus internet access unless `--source` is a local file |
+| `check_repo.py` | Python and Git, plus internet access with `--external` |
+| Tests | Python and Git |
+| CI and sync | GitHub-hosted runners, `actions/checkout` v7.0.1 and `actions/setup-python` v7.1.0 |
+
+Python uses only its standard library.
 
 ## How progress reaches the profile
 
 The learning repository owns the data. The
 [sync workflow](../.github/workflows/sync-progress.yml) reads its public
-`progress.json` without credentials, then commits here only if the text changed.
+`progress.json` without credentials and applies the same validation as the learning
+repository. It then checks this repository and commits `README.md` only if it changed.
 Neither repository can write to the other. The workflow is off until the repository
 variable `PROGRESS_AUTOMATION` is set to `true`.
 
@@ -50,7 +53,19 @@ variable `PROGRESS_AUTOMATION` is set to `true`.
   activity. Re-enable it in the Actions tab.
 - The learning repository must be public, and its default branch must be `main`.
 - Branch protection that blocks direct pushes to `main` also blocks this workflow.
-- If a sync fails, the run fails and the README keeps its last valid value.
+- If the document is invalid or a sync fails, the run fails and the README keeps its last
+  valid value.
+- The sync does not wait for CI in the learning repository. It relies on its own
+  validation.
+- Locally, a change that another program saves at the exact moment the README is replaced
+  can still be lost. Changes saved before that are detected and kept.
+
+## Shared files
+
+`study_plan.py`, `check_repo.py`, and in `tests/` `contract.json`, `contract.py`,
+`test_study_plan.py` and `test_check_repo.py` are identical in `aws-ml-engineer`. If both
+clones are side by side, the tests compare them. CI cannot, so run the tests locally
+after changing any of them.
 
 ## Alternatives considered
 
