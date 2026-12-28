@@ -4,17 +4,13 @@
 
 ## Intelligence is probabilistic. Reliability is engineered.
 
-I build Python backends and data pipelines on AWS. I’m interested in how distributed systems handle AI workloads when machines differ in speed and availability.
+I build backend systems, data pipelines and cloud infrastructure. My current focus is on distributed inference and the engineering challenges of building reliable systems around probabilistic models.
 
 ## Engineering Philosophy
 
 **How do we build reliable systems on top of probabilistic models?**
 
-I approach AI infrastructure with the assumption that model outputs can be incomplete, inconsistent or incorrect.
-
-I’m particularly interested in designing systems where validation, verification and observability are first-class architectural components.
-
-My work explores how deterministic constraints, independent verification, continuous evaluation and explicit failure handling can make probabilistic systems more dependable.
+I approach AI infrastructure with the assumption that every model output can be wrong. Validation, independent verification and observability are fundamental to how I design systems.
 
 - Assume failure.
 - Validate every boundary.
@@ -22,16 +18,15 @@ My work explores how deterministic constraints, independent verification, contin
 - Measure uncertainty.
 - Make failures observable.
 
-## Research Interests
+## Architecture
 
-- **Inference:** distributed inference, heterogeneous computing, privacy-aware model routing, and cost and quality trade-offs
-- **Reliability:** model evaluation, deterministic validation of outputs, evidence-based verification, and failure detection and recovery
+![Conceptual architecture: a request passes input validation and a model router to a CUDA or Metal worker, then output validation and independent verification before the response. Failed checks lead to a retry, an alternative model, or abstention or human review.](assets/routing.svg)
 
-## Architecture and Current Experiments
+This is a research concept, not a finished system. The router chooses an inference worker by weighing capacity, cost, quality and privacy. When a check fails, the system can retry, try another model, abstain or ask a person to review the result. Checks can miss errors too, so passing them is evidence, not proof.
 
-![Conceptual architecture: a request passes input validation and a model router to CUDA or Metal, then output validation and independent verification before the response. Failed checks lead to a retry, an alternative model, or abstention or human review.](assets/routing.svg)
+## Research & Experiments
 
-This is a research concept, not a finished system. When a check fails, the system can retry, try another model, abstain or ask a person to review the result. Checks can miss errors too, so passing them is evidence, not proof.
+Both experiments are planned, so there are no results yet.
 
 ### Routing inference across two machines
 
@@ -40,6 +35,24 @@ This is a research concept, not a finished system. When a check fails, the syste
 I’m exploring this with CUDA and Metal. My first experiment compares two routing rules under the same workload. One picks the first available worker. The other estimates queue time plus inference time.
 
 I’ll compare median and p95 latency, throughput and failed requests while keeping the model, quantization and prompts fixed.
+
+### Validation of probabilistic outputs
+
+**How much reliability can deterministic validation add to probabilistic inference?**
+
+I’m designing an experiment to evaluate how different validation strategies affect the reliability of structured model outputs.
+
+The experiment will compare:
+
+- Unvalidated model outputs.
+- Schema-based validation.
+- Deterministic business rules.
+- Independent verification.
+- Validation with bounded retries and abstention.
+
+I’ll measure task accuracy, false acceptance rates, false rejection rates, latency and cost per verified successful task against a predefined ground truth.
+
+The goal is to understand where validation improves reliability, where it fails and what it costs.
 
 ## AWS Certification Journey
 

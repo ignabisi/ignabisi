@@ -15,8 +15,8 @@ class ProfileTests(unittest.TestCase):
                 "Ignacio Bisi",
                 "Intelligence is probabilistic. Reliability is engineered.",
                 "Engineering Philosophy",
-                "Research Interests",
-                "Architecture and Current Experiments",
+                "Architecture",
+                "Research & Experiments",
                 "AWS Certification Journey",
                 "Technology Stack",
                 "Beyond Engineering",
@@ -33,6 +33,11 @@ class ProfileTests(unittest.TestCase):
         self.assertIn("This is a research concept, not a finished system.", README)
         self.assertIn(">RESEARCH CONCEPT ", SVG)
 
+    def test_experiments_are_presented_as_planned(self):
+        section = README.split("## Research & Experiments")[1].split("\n## ")[0]
+        self.assertIn("Both experiments are planned, so there are no results yet.", section)
+        self.assertEqual(section.count("\n### "), 2)
+
     def test_linkedin(self):
         self.assertIn("[LinkedIn](https://www.linkedin.com/in/ignacio-bisi/)", README)
 
@@ -43,9 +48,9 @@ class ProfileTests(unittest.TestCase):
         self.assertRegex(SVG, r"@media\(max-width:640px\)\{\.wide\{display:none\}\.compact\{display:inline\}\}")
 
     def test_both_diagram_layouts_have_the_same_nodes(self):
-        wide, compact = SVG.split('<g class="wide">')[1].split('<g class="compact">')
+        wide, compact = SVG.split('<g class="wide"')[1].split('<g class="compact">')
         for node in (
-            "Request", "Input validation", "Model router", "CUDA", "Metal", "Output validation",
+            "Request", "Input validation", "Model router", "CUDA Worker", "Metal Worker", "Output validation",
             "Independent verification", "Response", "Retry", "Alternative model", "Abstain or human review",
         ):  # fmt: skip
             self.assertRegex(wide, rf">{node}\s*</text>")
