@@ -40,9 +40,16 @@ Python uses only its standard library.
 The learning repository owns the data. The
 [sync workflow](../.github/workflows/sync-progress.yml) reads its public
 `progress.json` without credentials and applies the same validation as the learning
-repository. It then checks this repository and commits `README.md` only if it changed.
+repository. It then checks this repository and commits only `README.md` and
+`assets/progress.svg`, if they changed.
 Neither repository can write to the other. The workflow is off until the repository
 variable `PROGRESS_AUTOMATION` is set to `true`.
+
+`assets/progress.svg` is drawn from the same calculated value as the text, in the same
+run, and the tests compare both files. The percentage is always in the text too, so the
+bar is never the only way to read it. If the bar is deleted, restore it with
+`git restore assets/progress.svg` before syncing. GitHub may show an old image for a few
+minutes after a change.
 
 ## Known issues
 

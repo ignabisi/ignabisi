@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Update the study progress shown in README.md.
+"""Update the study progress shown in README.md and its progress bar.
 
 Reads the public progress.json of the learning repository and rewrites only the
-text between the progress markers. On any error, README.md is left untouched.
+text between the progress markers, plus assets/progress.svg. On any error, README.md is
+left untouched.
 """
 
 from __future__ import annotations
@@ -32,6 +33,8 @@ from study_plan import (
 
 SOURCE = "https://raw.githubusercontent.com/ignabisi/aws-ml-engineer/main/progress.json"
 README = Path(__file__).resolve().parent.parent / "README.md"
+BAR = Path("assets", "progress.svg")  # Relative to README.md.
+BAR_WIDTH = 888
 
 
 def fetch(source: str) -> bytes:
@@ -76,11 +79,31 @@ def render(summary: Summary) -> str:
         f"**Study progress · {percent(summary.total)}**  ",  # Two spaces: line break.
         f"Updated {updated.day} {updated:%B %Y}" if updated else "Not started yet",
         "",
+        f"![Study progress: {percent(summary.total)}]({BAR.as_posix()})",
+        "",
         "| Study area | Exam weight | Completed |",
         "| --- | ---: | ---: |",
     ]
     lines += [f"| {name} | {weight}% | {percent(value)} |" for name, weight, value in summary.areas]
     return "\n".join(lines)
+
+
+def render_bar(total: Fraction) -> str:
+    """Draw the exact progress in the colors of assets/routing.svg.
+
+    The track is hollow: a dark one looks full on a light page.
+    """
+    label = f"Study progress: {percent(total)}"
+    lines = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="24" viewBox="0 0 900 24" '
+        'role="img" aria-labelledby="title">',
+        f'<title id="title">{label}</title>',
+        '<rect x="1" y="1" width="898" height="22" rx="11" fill="none" stroke="#395574" stroke-width="2"/>',
+    ]
+    if total:
+        width = float(total * BAR_WIDTH)
+        lines.append(f'<rect x="6" y="6" width="{width:.1f}" height="12" rx="6" fill="#38bcb8"/>')
+    return "\n".join([*lines, "</svg>", ""])
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -93,20 +116,27 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.reconfigure(encoding="utf-8")
     readme = args.readme.resolve()
     try:
-        content = render(summarize(fetch(args.source)))
+        summary = summarize(fetch(args.source))
+        content = render(summary)
         with nullcontext() if args.dry_run else exclusive(readme.parent):
             original = read(readme)
             updated = replace_block(original.decode("utf-8"), "study", content, readme.name).encode()
-            if updated != original and not args.dry_run:
-                write_files({readme: (original, updated)})
+            bar = readme.parent / BAR
+            files = {  # README.md goes last, so an error always means that it was not changed.
+                bar: (read(bar), render_bar(summary.total).encode()),
+                readme: (original, updated),
+            }
+            changes = {path: pair for path, pair in files.items() if pair[0] != pair[1]}
+            if changes and not args.dry_run:
+                write_files(changes)
     except (ProgressError, OSError, UnicodeDecodeError) as exc:
         print(f"error: {exc}. README.md was not changed.", file=sys.stderr)
         return 1
     print(content)
-    if updated == original:
+    if not changes:
         print("Already up to date.")
-    else:
-        print("Dry run: README.md would change." if args.dry_run else "README.md updated.")
+    for path in changes:
+        print(f"Dry run: {path.name} would change." if args.dry_run else f"{path.name} updated.")
     return 0
 
 

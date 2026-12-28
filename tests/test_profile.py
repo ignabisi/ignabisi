@@ -29,6 +29,12 @@ class ProfileTests(unittest.TestCase):
         self.assertLess(section.index(start), section.index(end))
         self.assertIn("not whether I’m ready for the exam", section.split(end)[1])
 
+    def test_progress_bar_matches_the_text(self):
+        text = re.search(r"\*\*Study progress · ([\d.]+%)\*\*", README)[1]
+        bar = (ROOT / "assets" / "progress.svg").read_text(encoding="utf-8")
+        self.assertIn(f"![Study progress: {text}](assets/progress.svg)", README)
+        self.assertIn(f">Study progress: {text}</title>", bar)
+
     def test_architecture_is_presented_as_a_concept(self):
         self.assertIn("This is a research concept, not a finished system.", README)
         self.assertIn(">RESEARCH CONCEPT ", SVG)

@@ -23,8 +23,8 @@ Run both before committing.
 - Do not name employers, clients, organizations, or specific computer or GPU models.
   For hardware acceleration, mention only CUDA and Metal.
 - Never edit text between `<!-- progress:study:... -->` markers. It comes from the
-  learning repository through `tools/sync_progress.py`. Do not copy progress figures
-  anywhere else.
+  learning repository through `tools/sync_progress.py`, which also draws
+  `assets/progress.svg`. Do not edit that file or copy progress figures anywhere else.
 - Files listed under "Shared files" in `tools/README.md` must stay identical in
   `aws-ml-engineer`. Change both copies together.
 - The diagram has two layouts in one file. The `compact` one is shown when the image is

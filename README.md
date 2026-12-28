@@ -62,6 +62,8 @@ The goal is to understand where validation improves reliability, where it fails 
 **Study progress · 0%**  
 Not started yet
 
+![Study progress: 0%](assets/progress.svg)
+
 | Study area | Exam weight | Completed |
 | --- | ---: | ---: |
 | Data preparation for ML and AI | 28% | 0% |

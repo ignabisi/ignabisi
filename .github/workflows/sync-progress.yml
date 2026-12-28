@@ -30,7 +30,7 @@ jobs:
       - run: python -m unittest discover -s tests
       - name: Commit only the generated files
         run: |
-          git add -- README.md
+          git add -- README.md assets/progress.svg
           if ! git diff --quiet || [ -n "$(git ls-files --others --exclude-standard)" ]; then
             echo "Unexpected changes outside the generated files:"
             git status --short
