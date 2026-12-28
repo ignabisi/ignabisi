@@ -15,6 +15,8 @@ Run both before committing.
 
 ## Rules
 
+- The owner approved the wording of `README.md` and the diagram in `assets/routing.svg`.
+  Do not change either without being asked.
 - Write in natural, professional English, with a minimal layout that works in GitHub's
   light and dark modes.
 - Do not invent experience, results, certifications or statistics.

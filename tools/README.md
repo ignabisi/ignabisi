@@ -1,6 +1,6 @@
 # Tools
 
-Python 3.11 or later, no dependencies.
+Edit progress in the learning repository, not here.
 
 ```sh
 python tools/sync_progress.py --dry-run                                      # preview
@@ -9,6 +9,29 @@ python tools/sync_progress.py --source ../aws-ml-engineer/progress.json      # f
 python tools/check_repo.py                                                   # links, SVG, secrets
 python -m unittest discover -s tests
 ```
+
+## Setup
+
+There is nothing to install with `pip`. Clone this repository and
+[aws-ml-engineer](https://github.com/ignabisi/aws-ml-engineer) side by side in the same
+folder.
+
+- **Windows** (PowerShell): install [Git](https://git-scm.com/) and
+  [Python](https://www.python.org/downloads/). If `python` is not found, use `py`.
+- **macOS** (Terminal): install Git with `xcode-select --install`, and Python from
+  [python.org](https://www.python.org/downloads/) or with `brew install python`. Use
+  `python3` instead of `python`. The version that comes with Apple's tools is too old.
+
+## Dependencies
+
+| Dependency | Needed for |
+| :-- | :-- |
+| Python 3.11 or later, standard library only | All tools and tests |
+| Git | Version control, and listing files in `check_repo.py` |
+| `progress.json` in `aws-ml-engineer` | Progress data, `schema_version` 1 |
+| `raw.githubusercontent.com` | Reading that file, except with a local `--source` |
+| GitHub Actions hosted runners | CI and sync, with Python 3.13 |
+| `actions/checkout` v7.0.1, `actions/setup-python` v7.1.0 | CI and sync, pinned to commits |
 
 ## How progress reaches the profile
 
